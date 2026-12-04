@@ -1,0 +1,20 @@
+{
+  "name": "irgups-aishka",
+  "interface": {
+    "displayName": "Помощники ИрГУПС"
+  },
+  "plugins": [
+    {
+      "name": "irgups-normocontrol",
+      "source": {
+        "source": "local",
+        "path": "./plugins/irgups-normocontrol"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

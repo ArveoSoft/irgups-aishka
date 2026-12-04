@@ -1,0 +1,13 @@
+{
+  "name": "irgups-aishka",
+  "owner": {
+    "name": "ArveoSoft"
+  },
+  "plugins": [
+    {
+      "name": "irgups-normocontrol",
+      "description": "Оформление и проверка учебных работ ИрГУПС по положению о нормоконтроле.",
+      "source": "plugins/irgups-normocontrol"
+    }
+  ]
+}
