@@ -1,0 +1,12 @@
+{
+  "name": "irgups-normocontrol",
+  "version": "1.0.0",
+  "description": "Кроссплатформенные утилиты и справочные правила нормоконтроля текстовых документов ИрГУПС в формате DOCX.",
+  "entrypoint": "normocontrol.py",
+  "supported_formats": [".docx"],
+  "skills": [
+    "irgups-normocontrol-review",
+    "irgups-normocontrol-create",
+    "irgups-normocontrol-guide"
+  ]
+}
