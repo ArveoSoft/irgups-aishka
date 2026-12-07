@@ -4,15 +4,30 @@
 
 <img width="1280" height="280" alt="Иишка-1" src="https://github.com/user-attachments/assets/7408c12a-6d2f-4a3b-9967-1a14c777a963" />
 
+<img src="assets/irgups-marketplace.png" width="72" height="72" alt="Логотип маркетплейса ИрГУПС" />
+
 Набор навыков и плагинов для облегчения и автоматизации рабочей рутины студентов и сотрудников ИрГУПС.
 
 ## Плагин нормоконтроля ИрГУПС
+
+<img src="plugins/irgups-normocontrol/assets/logo.png" width="72" height="72" alt="Логотип плагина нормоконтроля ИрГУПС" />
 
 `plugins/irgups-normocontrol/` содержит кроссплатформенные утилиты для проверки и создания документов Microsoft Word (`.docx`). Три пользовательских навыка находятся в `skills/`:
 
 - `irgups-normocontrol-review` — автоматизированная проверка и отчет о замечаниях;
 - `irgups-normocontrol-create` — создание редактируемого каркаса `.docx`;
 - `irgups-normocontrol-guide` — справочная информация по встроенным правилам.
+
+<details>
+<summary>Как клиенты находят логотипы</summary>
+
+- В Codex `interface.logo` указывает на PNG карточки плагина, а `interface.composerIcon` — на SVG для поля ввода. Оба пути начинаются с корня плагина. [Манифест из каталога OpenAI](https://github.com/openai/plugins/blob/main/plugins/data-analytics/.codex-plugin/plugin.json)
+- В Claude Code путь к PNG задаёт поле `icon` в `.claude-plugin/plugin.json`. Его можно проверить командой `claude plugin validate plugins/irgups-normocontrol`. [Справочник Claude Code](https://code.claude.com/docs/en/plugins-reference)
+- В Cursor поле `logo` в `.cursor-plugin/plugin.json` принимает путь от корня плагина или URL. Здесь используется локальный PNG. [Схема Cursor](https://github.com/cursor/plugins/blob/main/schemas/plugin.schema.json)
+
+Знак маркетплейса хранится в корневом каталоге `assets/` и выводится в этом README. Для индексов каталогов этих клиентов документированное поле отображения собственного логотипа маркетплейса не найдено. Открытая спецификация Agent Skills описывает ресурсы навыков в `assets/` и оставляет их отображение клиенту. [Codex](https://github.com/openai/codex/blob/main/codex-rs/core-plugins/src/marketplace.rs) · [Claude Code](https://code.claude.com/docs/en/plugin-marketplaces) · [Cursor](https://github.com/cursor/plugins/blob/main/schemas/marketplace.schema.json) · [Agent Skills](https://agentskills.io/specification)
+
+</details>
 
 ### Linux / Windows
 

@@ -1,5 +1,6 @@
 {
   "name": "irgups-normocontrol",
   "description": "Оформление и проверка учебных работ ИрГУПС по положению о нормоконтроле.",
-  "version": "0.1.0"
+  "version": "0.1.1",
+  "icon": "./assets/logo.png"
 }
