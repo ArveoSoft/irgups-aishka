@@ -12,11 +12,11 @@
 
 <img src="plugins/irgups-normocontrol/assets/logo.png" width="72" height="72" alt="Логотип плагина нормоконтроля ИрГУПС" />
 
-`plugins/irgups-normocontrol/` содержит кроссплатформенные утилиты для проверки и создания документов Microsoft Word (`.docx`). Три пользовательских навыка находятся в `skills/`:
+`plugins/irgups-normocontrol/` содержит кроссплатформенные утилиты для проверки и создания документов Microsoft Word (`.docx`). Три навыка хранятся в [каталоге skills внутри плагина](plugins/irgups-normocontrol/skills/). Codex и Cursor читают его по пути `./skills/` в своих манифестах. Claude Code обнаруживает этот каталог по стандартному расположению. Для отдельного импорта в клиент с поддержкой Agent Skills скопируйте каталог выбранного навыка целиком.
 
-- `irgups-normocontrol-review` — автоматизированная проверка и отчет о замечаниях;
-- `irgups-normocontrol-create` — создание редактируемого каркаса `.docx`;
-- `irgups-normocontrol-guide` — справочная информация по встроенным правилам.
+- [irgups-normocontrol-review](plugins/irgups-normocontrol/skills/irgups-normocontrol-review/SKILL.md) — автоматизированная проверка и отчет о замечаниях;
+- [irgups-normocontrol-create](plugins/irgups-normocontrol/skills/irgups-normocontrol-create/SKILL.md) — создание редактируемого каркаса `.docx`;
+- [irgups-normocontrol-guide](plugins/irgups-normocontrol/skills/irgups-normocontrol-guide/SKILL.md) — справочная информация по встроенным правилам.
 
 <details>
 <summary>Как клиенты находят логотипы</summary>
