@@ -1,6 +1,6 @@
 # irgups-aishka
 
-<img width="1080" height="236" alt="Иишка" src="https://github.com/user-attachments/assets/2cd9b1cd-d1b7-438e-949f-eab4f03c68b2" />
+<img width="1280" height="280" alt="Иишка-1" src="https://github.com/user-attachments/assets/7408c12a-6d2f-4a3b-9967-1a14c777a963" />
 
 Набор навыков и плагинов для облегчения и автоматизации рабочей рутины студентов и сотрудников ИрГУПС.
 
