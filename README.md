@@ -12,7 +12,7 @@
 
 <img src="plugins/irgups-normocontrol/assets/logo.png" width="72" height="72" alt="Логотип плагина нормоконтроля ИрГУПС" />
 
-`plugins/irgups-normocontrol/` содержит кроссплатформенные утилиты для проверки и создания документов Microsoft Word (`.docx`). Три навыка хранятся в [каталоге skills внутри плагина](plugins/irgups-normocontrol/skills/). Codex и Cursor читают его по пути `./skills/` в своих манифестах. Claude Code обнаруживает этот каталог по стандартному расположению. Для отдельного импорта в клиент с поддержкой Agent Skills скопируйте каталог выбранного навыка целиком.
+`plugins/irgups-normocontrol/` содержит кроссплатформенные утилиты для проверки и создания документов Microsoft Word (`.docx`). Три навыка хранятся в [каталоге skills внутри плагина](plugins/irgups-normocontrol/skills/). Codex и Cursor читают его по пути `./skills/` в своих манифестах. Claude Code и Gemini CLI обнаруживают навыки в этом же каталоге по стандартному расположению. Для отдельного импорта в клиент с поддержкой Agent Skills скопируйте каталог выбранного навыка целиком.
 
 - [irgups-normocontrol-review](plugins/irgups-normocontrol/skills/irgups-normocontrol-review/SKILL.md) — автоматизированная проверка и отчет о замечаниях;
 - [irgups-normocontrol-create](plugins/irgups-normocontrol/skills/irgups-normocontrol-create/SKILL.md) — создание редактируемого каркаса `.docx`;
@@ -28,6 +28,24 @@
 Знак маркетплейса хранится в корневом каталоге `assets/` и выводится в этом README. Для индексов каталогов этих клиентов документированное поле отображения собственного логотипа маркетплейса не найдено. Открытая спецификация Agent Skills описывает ресурсы навыков в `assets/` и оставляет их отображение клиенту. [Codex](https://github.com/openai/codex/blob/main/codex-rs/core-plugins/src/marketplace.rs) · [Claude Code](https://code.claude.com/docs/en/plugin-marketplaces) · [Cursor](https://github.com/cursor/plugins/blob/main/schemas/marketplace.schema.json) · [Agent Skills](https://agentskills.io/specification)
 
 </details>
+
+### Установка в Gemini CLI
+
+В Gemini CLI нормоконтроль устанавливается как расширение. Его манифест `gemini-extension.json` лежит в корне `plugins/irgups-normocontrol/`. При запуске клиент читает имена и описания навыков, а при выборе подходящего навыка загружает его инструкции. [Справочник расширений Google](https://geminicli.com/docs/extensions/reference/) · [Agent Skills в Gemini CLI](https://geminicli.com/docs/cli/skills/)
+
+Если у вас установлен Gemini CLI, скачайте ветку `russian` и установите расширение из каталога плагина. Если репозиторий уже скачан, выполните последние три команды из его корня.
+
+```bash
+git clone --branch russian https://github.com/ArveoSoft/irgups-aishka.git
+cd irgups-aishka
+gemini extensions install ./plugins/irgups-normocontrol
+gemini extensions list
+gemini skills list
+```
+
+В списке расширений появится `irgups-normocontrol`. У навыков `irgups-normocontrol-create`, `irgups-normocontrol-review` и `irgups-normocontrol-guide` будет статус `Enabled`. Начните сеанс `gemini` в папке работы и, например, спросите: «Сколько страниц должно быть в лабораторной по положению ИрГУПС?» Для запуска Python-утилит установите зависимости по инструкции ниже.
+
+Для публикации в галерее Google указывает публичный GitHub-репозиторий с темой `gemini-cli-extension` и манифест в корне репозитория или архива релиза. В этом маркетплейсе каждому плагину отведён свой каталог, поэтому команда установки выше указывает на вложенный каталог. [Условия индексации галереи](https://geminicli.com/docs/extensions/releasing/)
 
 ### Linux / Windows
 
