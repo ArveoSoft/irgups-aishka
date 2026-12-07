@@ -1,5 +1,7 @@
 # irgups-aishka
 
+<img width="1080" height="236" alt="Иишка" src="https://github.com/user-attachments/assets/2cd9b1cd-d1b7-438e-949f-eab4f03c68b2" />
+
 Набор навыков и плагинов для облегчения и автоматизации рабочей рутины студентов и сотрудников ИрГУПС.
 
 ## Плагин нормоконтроля ИрГУПС
