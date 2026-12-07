@@ -3,6 +3,9 @@
   "owner": {
     "name": "ArveoSoft"
   },
+  "metadata": {
+    "description": "IrGUPS — маркетплейс плагинов и навыков для студентов и сотрудников ИрГУПС."
+  },
   "plugins": [
     {
       "name": "irgups-normocontrol",

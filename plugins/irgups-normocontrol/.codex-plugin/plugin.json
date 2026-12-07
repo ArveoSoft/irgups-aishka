@@ -4,6 +4,7 @@
   "version": "0.1.2",
   "skills": "./skills/",
   "interface": {
+    "displayName": "Нормоконтроль ИрГУПС",
     "logo": "./assets/logo.png",
     "composerIcon": "./assets/logo.svg"
   }

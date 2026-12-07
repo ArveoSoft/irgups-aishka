@@ -1,16 +1,16 @@
-# irgups-aishka
+# IrGUPS
 
 Русский | English | 繁體中文 | 简体中文 | Монгол
 
 <img width="1280" height="280" alt="Иишка-1" src="https://github.com/user-attachments/assets/7408c12a-6d2f-4a3b-9967-1a14c777a963" />
 
-<img src="assets/irgups-marketplace.png" width="72" height="72" alt="Логотип маркетплейса ИрГУПС" />
+<img src="assets/irgups-marketplace.png" width="72" height="72" alt="Логотип маркетплейса IrGUPS" />
 
 Набор навыков и плагинов для облегчения и автоматизации рабочей рутины студентов и сотрудников ИрГУПС.
 
-## Плагин нормоконтроля ИрГУПС
+## Нормоконтроль ИрГУПС
 
-<img src="plugins/irgups-normocontrol/assets/logo.png" width="72" height="72" alt="Логотип плагина нормоконтроля ИрГУПС" />
+<img src="plugins/irgups-normocontrol/assets/logo.png" width="72" height="72" alt="Логотип плагина «Нормоконтроль ИрГУПС»" />
 
 `plugins/irgups-normocontrol/` содержит кроссплатформенные утилиты для проверки и создания документов Microsoft Word (`.docx`). Три навыка хранятся в [каталоге skills внутри плагина](plugins/irgups-normocontrol/skills/). Codex и Cursor читают его по пути `./skills/` в своих манифестах. Claude Code и Gemini CLI обнаруживают навыки в этом же каталоге по стандартному расположению. Для отдельного импорта в клиент с поддержкой Agent Skills скопируйте каталог выбранного навыка целиком.
 
