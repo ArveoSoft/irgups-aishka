@@ -31,7 +31,7 @@
 
 </details>
 
-[Полный текст положения с приложениями](normocontrol/README.md) · [Примеры и редактируемые шаблоны Word](references/README.md)
+[Полный текст положения с приложениями](plugins/irgups-normocontrol/materials/normocontrol/README.md) · [Примеры и редактируемые шаблоны Word](plugins/irgups-normocontrol/materials/references/README.md)
 
 ### Установка в Gemini CLI
 

@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 PLUGIN = Path(__file__).resolve().parents[1]
-REGULATION = PLUGIN.parents[1] / "normocontrol"
+REGULATION = PLUGIN / "materials" / "normocontrol"
 
 
 class GuideCodesTest(unittest.TestCase):

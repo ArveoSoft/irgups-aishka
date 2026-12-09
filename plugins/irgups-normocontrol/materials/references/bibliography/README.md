@@ -18,10 +18,10 @@
 
 Для одной записи удобно отредактировать схему в Word. Скрипт особенно полезен агенту при обработке нескольких источников с уже проверенными реквизитами. Он читает схемы прямо из DOCX, проверяет имена и наличие полей и расставляет их в заданном порядке. Агент по-прежнему выбирает вариант, проверяет авторство, название, страницы и вид документа. Например, для многотомника важно установить, какой том использовался. Исторический URL из образца замените адресом реально использованной страницы.
 
-Команды выполняются из корня репозитория в среде проекта с Python и python-docx. Чтобы увидеть идентификаторы вариантов и названия полей конкретного файла, выполните:
+Команды выполняются из каталога плагина `plugins/irgups-normocontrol/` в среде проекта с Python и python-docx. Чтобы увидеть идентификаторы вариантов и названия полей конкретного файла, выполните:
 
 ```bash
-python plugins/irgups-normocontrol/skills/irgups-normocontrol-create/scripts/bibliography.py references/bibliography/stati-i-glavy.docx --list
+python skills/irgups-normocontrol-create/scripts/bibliography.py materials/references/bibliography/stati-i-glavy.docx --list
 ```
 
 Пример входного файла `sources.json` для записи со страницы 29 положения:
@@ -42,7 +42,7 @@ python plugins/irgups-normocontrol/skills/irgups-normocontrol-create/scripts/bib
 ```
 
 ```bash
-python plugins/irgups-normocontrol/skills/irgups-normocontrol-create/scripts/bibliography.py references/bibliography/stati-i-glavy.docx --input sources.json
+python skills/irgups-normocontrol-create/scripts/bibliography.py materials/references/bibliography/stati-i-glavy.docx --input sources.json
 ```
 
 Результат одной строкой:
