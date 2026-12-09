@@ -2,7 +2,7 @@
 
 Русский | English | 繁體中文 | 简体中文 | Монгол
 
-<img src="assets/irgups-marketplace.png" width="72" height="72" alt="Логотип маркетплейса IrGUPS" />
+<img src="assets/irgups-banner.png" alt="Баннер" />
 
 Набор навыков и плагинов для облегчения и автоматизации рабочей рутины студентов и сотрудников ИрГУПС.
 
