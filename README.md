@@ -31,6 +31,8 @@
 
 </details>
 
+[Полный текст положения с приложениями](normocontrol/README.md) · [Примеры и редактируемые шаблоны Word](references/README.md)
+
 ### Установка в Gemini CLI
 
 В Gemini CLI нормоконтроль устанавливается как расширение. Его манифест `gemini-extension.json` лежит в корне `plugins/irgups-normocontrol/`. При запуске клиент читает имена и описания навыков, а при выборе подходящего навыка загружает его инструкции. [Справочник расширений Google](https://geminicli.com/docs/extensions/reference/) · [Agent Skills в Gemini CLI](https://geminicli.com/docs/cli/skills/)
