@@ -1,7 +1,7 @@
 {
   "name": "irgups-aishka",
   "interface": {
-    "displayName": "Помощники ИрГУПС"
+    "displayName": "IrGUPS"
   },
   "plugins": [
     {
