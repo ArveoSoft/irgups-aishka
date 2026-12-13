@@ -1,0 +1,14 @@
+{
+  "source": "П.440300.05.4.092-2017",
+  "text": {
+    "section": "7.1.3", "font": "Times New Roman", "rgb": "000000",
+    "academic": {"pt": [14], "table_pt": [14, 12], "spacing": [1.5]},
+    "vnd": {"pt": [14, 13], "table_pt": [14, 13], "spacing": [1.5, 1]}
+  },
+  "paragraph": {"section": "7.1.4", "first_line_mm": 10},
+  "contents": {"section": "6.4", "optional_through_pages": 10},
+  "vkr": {"section": "7.1.5", "max_sheets_including_appendices": 100},
+  "table": {"section": "7.6.5", "min_row_mm": 8},
+  "frame": {"section": "7.1.2", "line_pt": 0.75, "exclude_title": true},
+  "parts": {"section": "6.1", "required": ["титульный лист", "введение", "основная часть", "заключение", "список использованных источников"]}
+}
