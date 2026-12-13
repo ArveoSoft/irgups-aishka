@@ -56,6 +56,10 @@ python -B -m unittest discover -s ../tests -v
 
 В полном плагине все три навыка используют общие `../materials/` и `_shared/rules.json`. Для передачи отдельного навыка в клиент, поддерживающий импорт Agent Skills, собери комплект ресурсов. Простое копирование исходного каталога навыка не переносит общие материалы.
 
+Для [DeepSeek Harness, Qwen Code и Kimi Code CLI](../../../docs/clients.md) можно собрать один проект командой `python -B _shared/package_skills.py --workspace ../../../../IrGUPS.zip`. После распаковки открой папку `IrGUPS` вне других репозиториев. Проверь, что клиент находит в `.agents/skills/` только три навыка нормоконтроля.
+
+Чтобы получить три отдельных архива, используй параметр `--out`.
+
 ```sh
 python -B _shared/package_skills.py --out ../../../../irgups-skill-packages
 ```
