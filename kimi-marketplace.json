@@ -1,0 +1,11 @@
+{
+  "version": "2",
+  "plugins": [
+    {
+      "id": "irgups-normocontrol",
+      "displayName": "Нормоконтроль ИрГУПС",
+      "description": "Проверка и оформление учебных работ, ответы по положению ИрГУПС о нормоконтроле.",
+      "source": "./plugins/irgups-normocontrol"
+    }
+  ]
+}

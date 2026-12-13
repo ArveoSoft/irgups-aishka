@@ -48,6 +48,7 @@
 ## Документация
 
 - [С чего начать](docs/normocontrol.md)
+- [DeepSeek, Qwen и Kimi](docs/clients.md)
 - [Шаблоны Word](plugins/irgups-normocontrol/materials/references/README.md)
 - [Положение ИрГУПС](plugins/irgups-normocontrol/materials/normocontrol/README.md)
 - [Установка и настройка](docs/setup.md)

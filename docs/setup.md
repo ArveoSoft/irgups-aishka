@@ -4,6 +4,8 @@
 
 Для проверки, оформления и ответов на вопросы вместе подключите плагин «Нормоконтроль ИрГУПС». Если ваш сервис поддерживает импорт отдельных навыков, можно выбрать один из них. Возможность загружать документы, запускать скрипты и создавать файлы зависит от сервиса.
 
+Для **DeepSeek Harness, Qwen Code и Kimi Code CLI** откройте [инструкцию по подключению](clients.md). В ней есть общий проект с тремя навыками и отдельные способы установки для Qwen Code и Kimi Code CLI.
+
 Если вам нужен только образец документа, скачайте его из [каталога шаблонов Word](../plugins/irgups-normocontrol/materials/references/README.md). Для этого плагин не требуется.
 
 ## Подключить отдельный скилл
@@ -80,6 +82,8 @@ python plugins/irgups-normocontrol/normocontrol.py guide standards
 ## Для разработчиков
 
 Полный плагин находится в `plugins/irgups-normocontrol/`. Codex и Cursor читают путь `./skills/` из манифестов. Claude Code и Gemini CLI обнаруживают навыки в стандартном каталоге `skills/`.
+
+Qwen Code читает [qwen-extension.json](../plugins/irgups-normocontrol/qwen-extension.json). В [kimi.plugin.json](../plugins/irgups-normocontrol/kimi.plugin.json) перечислены три каталога, иначе Kimi Code CLI воспринимает и `skills/README.md` как отдельный навык. [Локальный каталог Kimi](../kimi-marketplace.json) указывает на папку плагина. DeepSeek Harness загружает навыки из `.agents/skills/` в распакованном проекте.
 
 - [Инструкция для проверки](../plugins/irgups-normocontrol/skills/irgups-normocontrol-review/SKILL.md)
 - [Инструкция для оформления](../plugins/irgups-normocontrol/skills/irgups-normocontrol-create/SKILL.md)

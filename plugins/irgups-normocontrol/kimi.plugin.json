@@ -1,0 +1,14 @@
+{
+  "name": "irgups-normocontrol",
+  "version": "0.1.2",
+  "description": "Проверка и оформление учебных работ, ответы по положению ИрГУПС о нормоконтроле.",
+  "skills": [
+    "./skills/irgups-normocontrol-review",
+    "./skills/irgups-normocontrol-create",
+    "./skills/irgups-normocontrol-guide"
+  ],
+  "interface": {
+    "displayName": "Нормоконтроль ИрГУПС",
+    "shortDescription": "Проверить работу, оформить документ или уточнить правило."
+  }
+}
