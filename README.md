@@ -19,9 +19,31 @@
 
 ## Плагины
 
-| Лого | Описание | Скиллы |
-| :---: | --- | --- |
-| <img src="plugins/irgups-normocontrol/assets/logo.png" width="64" height="64" alt="Нормоконтроль ИрГУПС" /> | **[Нормоконтроль ИрГУПС](docs/normocontrol.md)**<br>Помогает оформить курсовую, дипломный проект или отчёт по требованиям ИрГУПС. | [Проверить работу](docs/normocontrol.md#проверить-работу)<br>[Оформить документ](docs/normocontrol.md#оформить-документ)<br>[Уточнить правило](docs/normocontrol.md#уточнить-правило) |
+<table>
+  <thead>
+    <tr>
+      <th>Лого</th>
+      <th width="54%">Описание</th>
+      <th>Скиллы</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center">
+        <img src="plugins/irgups-normocontrol/assets/logo.png" width="64" height="64" alt="Нормоконтроль ИрГУПС" />
+      </td>
+      <td>
+        <strong><a href="docs/normocontrol.md">Нормоконтроль ИрГУПС</a></strong><br>
+        Помогает оформить курсовую, дипломный проект или отчёт по требованиям ИрГУПС.
+      </td>
+      <td>
+        <a href="docs/normocontrol.md#проверить-работу"><code>/irgups-normocontrol-review</code></a><br>
+        <a href="docs/normocontrol.md#оформить-документ"><code>/irgups-normocontrol-create</code></a><br>
+        <a href="docs/normocontrol.md#уточнить-правило"><code>/irgups-normocontrol-guide</code></a>
+      </td>
+    </tr>
+  </tbody>
+</table>
 
 ## Документация
 
