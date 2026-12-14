@@ -12,6 +12,8 @@ from docx.oxml.ns import qn
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
+from checks import (bold_headings, compact, contents_pages, contents_table, destinations,
+                    frame_warnings, page_warnings, red_marks)
 from compose import compose
 from layout import RULES, TITLES
 
@@ -76,33 +78,6 @@ def render(docx, folder, executable):
     return PdfReader(target)
 
 
-def compact(text):
-    return "".join(text.casefold().split())
-
-
-def contents_pages(doc, pages):
-    """Ищем начало главы по заголовку после титула и содержания, сохраняя порядок."""
-    result = []
-    pos = 2
-    for p in doc.paragraphs:
-        if not p.style.name.startswith("TOC "):
-            continue
-        name = p.text.rsplit("\t", 1)[0]
-        goal = compact(name)
-        found = None
-        for index in range(pos, len(pages)):
-            lines = pages[index].splitlines()
-            if any(compact("".join(lines[i:i+n])) == goal
-                   for i in range(len(lines)) for n in (1, 2, 3)):
-                found = index + 1
-                break
-        result.append((name, found))
-        # Подраздел может начаться на той же странице.
-        if found is not None:
-            pos = found - 1
-    return result
-
-
 def cache_fields(doc, mapping, count):
     for root in (doc._element, doc.sections[1].first_page_footer._element):
         for node in root.iter(qn("w:instrText")):
@@ -125,7 +100,7 @@ def export(doc, path, executable):
     for _ in range(3):
         pdf = render(path, path.parent, executable)
         pages = [page.extract_text() or "" for page in pdf.pages]
-        mapping = contents_pages(doc, pages)
+        mapping = contents_pages(doc, pages, destinations(pdf))
         current = (mapping, len(pages))
         if current == previous:
             return pdf, pages, mapping
@@ -136,21 +111,27 @@ def export(doc, path, executable):
 
 
 def red_fields(doc):
-    values = []
-    roots = [doc._element] + [part.element for part in doc.part.package.parts
-                              if part.partname.startswith("/word/footer")]
-    for root in roots:
-        for run in root.xpath('.//w:r[w:rPr/w:color[@w:val="FF0000"]]'):
-            value = "".join(run.xpath("w:t/text()"))
-            if value and value not in values:
-                values.append(value)
-    return values
+    return [text for _, text in red_marks(doc)]
 
 
 def report(path, kind, result, failure):
     doc = Document(path)
-    gaps = red_fields(doc)
-    issues, warnings, checked = [], [], []
+    issues, warnings, checked, gaps = [], [], [], []
+    for location, value in red_marks(doc):
+        if re.fullmatch(r"\[[^\[\]\n]+\]", value):
+            gaps.append(f"{location} — {value}")
+        else:
+            warnings.append(f"{location} — красный текст «{value[:60]}». "
+                            "Проверьте цвет по п. 7.1.3, линии для подписей должны быть чёрными.")
+    for name in bold_headings(doc):
+        warnings.append(f"Полужирный заголовок «{name}». Для совпадения с образцом "
+                        "выберите обычное начертание. Это настройка плагина.")
+    toc = contents_table(doc)
+    if toc is None:
+        warnings.append("Не найдена табличная форма содержания по образцу приложения Г.")
+    else:
+        checked.append(f"Содержание — таблица, строк — {len(toc.rows)}. "
+                       "Это выбранный способ оформления по приложению Г.")
     expected = ["Введение", "Заключение", "Список использованных источников"]
     names = [p.text for p in doc.paragraphs if p.style.name == "Unnumbered section"]
     if all(name in names for name in expected) and any(p.style.name == "Heading 1" for p in doc.paragraphs):
@@ -161,8 +142,9 @@ def report(path, kind, result, failure):
     checked.append(f"Стиль основного текста в DOCX — {normal.font.name}, {normal.font.size.pt:g} пт, "
                    f"интервал {normal.paragraph_format.line_spacing:g} (п. 7.1.3).")
     math_count = len(doc._element.xpath(".//m:oMath"))
+    data_tables = max(0, len(doc.tables) - 1 - int(toc is not None))
     checked.append(f"После открытия DOCX обнаружено формул OMML — {math_count}, "
-                   f"изображений в тексте — {len(doc.inline_shapes)}, таблиц без титула — {len(doc.tables)-1}.")
+                   f"изображений в тексте — {len(doc.inline_shapes)}, таблиц без титула и содержания — {data_tables}.")
     if result:
         pdf, pages, mapping = result
         checked.append(f"PDF открыт, страниц с учётом титула и приложений — {len(pages)}.")
@@ -170,12 +152,15 @@ def report(path, kind, result, failure):
             issues.append("Проверьте ограничение ВКР в 100 листов с приложениями по п. 7.1.5.")
         if len(pages) < 2 or "Содержание" not in pages[1]:
             warnings.append("На второй странице не найдено содержание. Проверьте переполнение титула.")
-        for name, number in mapping:
-            if not number:
-                warnings.append(f"Не удалось подтвердить страницу раздела «{name}» (п. 6.4).")
-        if all(n for _, n in mapping) and mapping:
-            checked.append(f"Определены начальные страницы для {len(mapping)} строк содержания. "
-                           "Проверьте видимые номера в итоговом PDF.")
+        discrepancies = list(page_warnings(doc, pages, mapping))
+        warnings.extend(discrepancies)
+        if not discrepancies:
+            checked.append(f"Сверены номера в DOCX, содержании PDF и начале разделов "
+                           f"для {len(mapping)} строк (п. 6.4).")
+        frames = list(frame_warnings(pdf))
+        warnings.extend(frames)
+        if not frames and len(pages) > 1:
+            checked.append("Внешние рамки в PDF после титула — 0,75 пт (п. 7.1.2).")
         fonts = set()
         for page in pdf.pages:
             resources = page["/Resources"] if "/Resources" in page else {}
@@ -193,15 +178,15 @@ def report(path, kind, result, failure):
     lines = ["# Отчёт о проверке", "", f"Документ — {path.name}. Основание — {RULES['source']}.",
              "", "Автоматическая проверка черновика. Для завершения нужна проверка оформления по страницам.",
              "", f"Замечаний — {len(issues)}. Предупреждений — {len(warnings)}. "
-                 f"Различных незаполненных полей — {len(gaps)}."]
+                 f"Мест с незаполненными полями — {len(gaps)}."]
     for header, rows in [("Проверено", checked), ("Замечания", issues),
                          ("Предупреждения", warnings), ("Красные поля для заполнения", gaps)]:
         lines.extend(["", "## " + header, ""])
         lines.extend("- " + row for row in rows or ["Нет."])
     lines.extend(["", "## Не проверено автоматически", "",
-                  "Сверьте реквизиты титула и шифр (6.2), страницы содержания (6.4), рамки и основные надписи "
+                  "Сверьте реквизиты титула и шифр (6.2), состав и вид таблицы содержания (6.4), форму рамок и основных надписей "
                   "(7.1.2), пагинацию (7.2.11), разрывы, подписи, ссылки и список источников (раздел 9). "
-                  "Красные поля обозначают недостающие данные и требуют заполнения до сдачи.", ""])
+                  "Красные подсказки заполните до сдачи. Линии для ручной подписи и даты оставьте чёрными.", ""])
     return "\n".join(lines)
 
 

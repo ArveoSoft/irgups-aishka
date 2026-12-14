@@ -6,6 +6,7 @@ from pathlib import Path
 
 from docx import Document
 from docx.enum.section import WD_ORIENT
+from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.text import WD_ALIGN_PARAGRAPH as Align
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -93,6 +94,14 @@ def designation(meta):
     return ".".join(fields)
 
 
+def signature_line(date=None):
+    """Места для собственноручного заполнения печатаются чёрным."""
+    date = str(date or "").strip()
+    if not date or date == "[[Дата]]":
+        date = "__________"
+    return date + "     __________\n     (дата)            (подпись)"
+
+
 def fill_title(meta, code):
     template, label = TITLES[meta["type"]]
     title = Document(REFS / "title" / (template + ".docx"))
@@ -109,18 +118,20 @@ def fill_title(meta, code):
         approval = title.paragraphs[6]
         if meta.get("approval", meta["type"] != "КП"):
             rich(approval.clear(), "К ЗАЩИТЕ ДОПУСКАЮ\nЗав. кафедрой "
-                 + token(meta, "head", "ФИО") + "\n" + token(meta, "approval_date", "Дата")
-                 + "     [[Подпись]]")
+                 + token(meta, "head", "ФИО") + "\n"
+                 + signature_line(meta.get("approval_date")), size=PROFILE["pt"][0])
         else:
             approval._p.getparent().remove(approval._p)
     student = ("Исполнитель\nСтудент гр. " + token(meta, "group", "группа") + "\n"
                + token(meta, "student", "ФИО студента") + "\n"
-               + token(meta, "student_date", "Дата") + "     [[Подпись]]")
+               + signature_line(meta.get("student_date")))
     supervisor = ("Руководитель\n" + token(meta, "supervisor", "Должность и ФИО")
-                  + "\n" + token(meta, "supervisor_date", "Дата") + "     [[Подпись]]")
+                  + "\n" + signature_line(meta.get("supervisor_date")))
     left, right = title.tables[0].rows[0].cells
     if template == "diplomny-proekt":
         extra = meta.get("approvals") or "Нормоконтролёр\n[[ФИО]]\n[[Дата]]     [[Подпись]]"
+        extra = re.sub(r"\[\[Дата\]\][ \t]*\[\[Подпись\]\]", signature_line(), extra)
+        extra = extra.replace("[[Подпись]]", "__________").replace("[[Дата]]", "__________")
         entries = [extra, supervisor + "\n\n" + student]
     else:
         entries = [student, supervisor]
@@ -132,14 +143,22 @@ def fill_title(meta, code):
 def init_document(meta):
     code = designation(meta)
     title = fill_title(meta, code)
-    doc = Document(REFS / "contents" / "avtomaticheskoe.docx")
+    doc = Document(REFS / "contents" / "tablichnoe.docx")
     doc.core_properties.author = ""
     doc.core_properties.last_modified_by = ""
     doc.core_properties.title = str(meta.get("topic") or TITLES[meta["type"]][1])
-    # Сохраняем стили, рамки и обе формы основной надписи из шаблона.
-    for p in doc.paragraphs:
-        p._p.getparent().remove(p._p)
+    # Сохраняем заголовок и таблицу образца. Вставляем титул перед ними.
+    heading = doc.paragraphs[0]
+    for run in heading.runs:
+        run.bold = run.font.cs_bold = False
+    heading.paragraph_format.keep_with_next = True
+    heading.paragraph_format.space_after = Pt(14)
+    boundary = heading.insert_paragraph_before()
     sec = doc.sections[0]
+    for header in (sec.header, sec.first_page_header):
+        for rect in header._element.iter("{urn:schemas-microsoft-com:vml}rect"):
+            if rect.get("id") == "PageFrame":
+                rect.set("strokeweight", f"{RULES['frame']['line_pt']:g}pt")
     for footer in (sec.footer, sec.first_page_footer):
         for elem in footer._element.iter(qn("w:p")):
             p = Paragraph(elem, footer)
@@ -151,11 +170,9 @@ def init_document(meta):
                          .replace("[группа]", token(meta, "group", "группа")))
                 rich(p.clear(), value, 9)
     # Отдельный раздел титула без рамки, с собственным колонтитулом.
-    body = doc._element.body
     for item in title._element.body:
         if item.tag != qn("w:sectPr"):
-            body.insert_element_before(deepcopy(item), "w:sectPr")
-    boundary = doc.add_paragraph()
+            boundary._p.addprevious(deepcopy(item))
     boundary.paragraph_format.line_spacing = Pt(1)
     props = deepcopy(title.sections[0]._sectPr)
     for elem in props.xpath("./w:headerReference|./w:footerReference|./w:pgNumType"):
@@ -166,8 +183,10 @@ def init_document(meta):
     city = first.paragraphs[0]
     city.alignment = Align.CENTER
     rich(city, token(meta, "city", "Город") + " " + token(meta, "year", "год"))
-    for name in ("Normal", "Heading 1", "Heading 2", "Unnumbered section",
-                 "TOC 1", "TOC 2", "TOC 3"):
+    unnumbered = doc.styles.add_style("Unnumbered section", WD_STYLE_TYPE.PARAGRAPH)
+    unnumbered.base_style = doc.styles["Normal"]
+    unnumbered.element.get_or_add_pPr().append(xml("outlineLvl", val=0))
+    for name in ("Normal", "Heading 1", "Heading 2", "Unnumbered section"):
         style = doc.styles[name]
         rpr = style.element.get_or_add_rPr()
         for elem in rpr.xpath("w:rFonts|w:color"):
@@ -176,6 +195,12 @@ def init_document(meta):
         style.font.size = Pt(PROFILE["pt"][0])
         style.font.color.rgb = RGBColor.from_string(TEXT["rgb"])
         style.paragraph_format.line_spacing = PROFILE["spacing"][0]
+        if name != "Normal":
+            style.font.bold = style.font.cs_bold = False
+            style.paragraph_format.space_after = Pt(14)
+            style.element.get_or_add_pPr().insert_element_before(
+                xml("suppressAutoHyphens"), "w:spacing", "w:ind", "w:outlineLvl")
+
     settings = doc.settings.element
     for update in settings.xpath("w:updateFields"):
         settings.remove(update)

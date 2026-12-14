@@ -69,6 +69,9 @@ def number_headings(doc):
         props = xml("pPr")
         props.append(xml("ind", left=0, firstLine=INDENT.twips))
         lvl.append(props)
+        fonts = xml("rPr")
+        fonts.extend([xml("b", val=0), xml("bCs", val=0)])
+        lvl.append(fonts)
         abstract.append(lvl)
     root.insert_element_before(abstract, "w:num")
     num = xml("num", numId=num_id)
@@ -78,21 +81,41 @@ def number_headings(doc):
 
 
 def contents(doc, entries):
-    title = doc.add_paragraph("Содержание")
-    title.alignment = Align.CENTER
-    for i, (name, level) in enumerate(entries):
-        p = doc.add_paragraph(style=f"TOC {level}")
-        if i == 0:
-            p.add_run()._r.append(xml("fldChar", fldCharType="begin"))
-            instr = xml("instrText")
-            instr.text = r' TOC \o "1-2" \t "Unnumbered section,3" \h \z '
-            p.add_run()._r.append(instr)
-            p.add_run()._r.append(xml("fldChar", fldCharType="separate"))
-        rich(p, name)
-        p.add_run("\t")
-        field(p, f"PAGEREF chapter{i}", "—")
-        if i == len(entries)-1:
-            p.add_run()._r.append(xml("fldChar", fldCharType="end"))
+    """Заполняем копии строк приложения Г, сохраняя скрытую сетку образца."""
+    table = doc.tables[1]  # После таблицы подписей на титуле.
+    table._tbl.tblPr.append(xml("tblCaption", val="Содержание"))
+    prototypes = list(table._tbl.tr_lst)
+    for row in prototypes:
+        table._tbl.remove(row)
+    # Начало номера на 10 мм от края текста. Длинные номера не должны переноситься.
+    longest = max(len(number) for number, _ in entries)
+    width = Mm(10 + max(9, longest * 3))
+    total = sum(col.width for col in table.columns)
+    widths = (width, total - width - table.columns[2].width, table.columns[2].width)
+    for column, size in zip(table.columns, widths):
+        column.width = size
+    for i, (number, name) in enumerate(entries):
+        prototype = prototypes[2 if "." in number else 1 if number else 0]
+        table._tbl.append(deepcopy(prototype))
+        row = table.rows[-1]
+        left, middle, right = row.cells
+        for cell, size in zip((left, middle, right), widths):
+            cell.width = size
+            cell.paragraphs[0].clear()
+        if number:
+            num = left.paragraphs[0]
+            num.alignment = Align.LEFT
+            num.paragraph_format.left_indent = INDENT
+            rich(num, number, bold=False)
+        if not number and name not in ("Введение", "Аннотация"):
+            # Заключение, список источников и приложения начинаются под номером.
+            p = left.merge(middle).paragraphs[0]
+            p.alignment = Align.LEFT
+            p.paragraph_format.left_indent = INDENT
+        else:
+            p = middle.paragraphs[0]
+        rich(p, name, bold=False)
+        field(right.paragraphs[0], f"PAGEREF chapter{i}", "—")
 
 
 def source_text(item):
@@ -254,8 +277,8 @@ def compose(data, folder):
             section, sub = section + 1, 0
         if level == 2:
             sub += 1
-        prefix = {1: f"{section} ", 2: f"{section}.{sub} ", 3: ""}[level]
-        entries.append((prefix + name.replace("\n", " "), level))
+        number = {1: str(section), 2: f"{section}.{sub}", 3: ""}[level]
+        entries.append((number, name.replace("\n", " ")))
     contents(doc, entries)
     sheet = "A4"
     for i, (name, level, blocks, page, _) in enumerate(parts):
@@ -275,7 +298,7 @@ def compose(data, folder):
             num.get_or_add_numId().val = numbering
         mark = len(labels) + i + 1
         p._p.append(xml("bookmarkStart", id=mark, name=f"chapter{i}"))
-        rich(p, name, bold=True)
+        rich(p, name, bold=False)
         p._p.append(xml("bookmarkEnd", id=mark))
         for block in blocks:
             add_block(doc, block, labels, folder)

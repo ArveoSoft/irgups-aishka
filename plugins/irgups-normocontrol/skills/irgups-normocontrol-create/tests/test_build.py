@@ -8,11 +8,14 @@ from pathlib import Path
 from unittest.mock import patch
 
 from docx import Document
+from docx.shared import RGBColor
 from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from build_work import build, red_fields, validate
+from checks import (bold_headings, contents_pages, contents_table, destinations, entries,
+                    frame_warnings, page_warnings, red_marks)
 from compose import compose, equation, source_text
 from layout import REFS, designation
 
@@ -38,7 +41,10 @@ class BuildTests(unittest.TestCase):
             text = [p.text for p in doc.paragraphs]
             self.assertIn(designation(meta), text)
             self.assertEqual("-2026" in designation(meta), kind == "ДП")
-            self.assertIn("[Подпись]", red_fields(doc))
+            self.assertNotIn("[Подпись]", red_fields(doc))
+            self.assertNotIn("[Дата]", red_fields(doc))
+            self.assertIn("[ФИО студента]", red_fields(doc))
+            self.assertIn("__________", doc.tables[0].cell(0, 0).text)
             self.assertNotIn("[Тема]", red_fields(doc))
             self.assertNotIn("Методика измерений", doc._element.xml)
             self.assertIn("PageFrame", doc.sections[1].first_page_header._element.xml)
@@ -49,11 +55,59 @@ class BuildTests(unittest.TestCase):
         blocks.extend(["Источник [{{source1}}]. [[Не хватает данных]]", {"formula": "a+b=c"}])
         doc = compose(self.data, self.folder)
         codes = " ".join(doc._element.xpath("//w:instrText/text()"))
-        for code in ("TOC ", "PAGEREF chapter", "REF obj", "SEQ table", "SEQ source"):
+        self.assertNotIn("TOC ", codes)
+        for code in ("PAGEREF chapter", "REF obj", "SEQ table", "SEQ source"):
             self.assertIn(code, codes)
         self.assertIn("[Не хватает данных]", red_fields(doc))
         self.assertNotIn("[1]", red_fields(doc))
         self.assertEqual(len(doc._element.xpath("//m:oMath")), 1)
+
+    def test_signature_blocks_and_dates(self):
+        self.data["meta"].update(student_date="01.02.2026", supervisor_date="[[Дата]]")
+        doc = compose(self.data, self.folder)
+        approval = next(p for p in doc.paragraphs if "К ЗАЩИТЕ" in p.text)
+        self.assertEqual(approval.text.count("__________"), 2)
+        self.assertEqual(approval.runs[-1].font.size.pt, 14)
+        student, supervisor = doc.tables[0].rows[0].cells
+        self.assertIn("01.02.2026", student.text)
+        self.assertEqual(student.text.count("__________"), 1)
+        self.assertEqual(supervisor.text.count("__________"), 2)
+        self.assertFalse(any("_" in text for _, text in red_marks(doc)))
+
+    def test_contents_and_headings(self):
+        self.data["sections"].append({"title": "Подраздел", "level": 2, "blocks": ["Текст"]})
+        doc = compose(self.data, self.folder)
+        table = contents_table(doc)
+        self.assertEqual(table._tbl.xpath("w:tblPr/w:tblBorders/*/@w:val"), ["nil"] * 6)
+        self.assertEqual([name for name, _ in entries(doc)], [
+            "Введение", "1 [Название раздела]", "1.1 Подраздел",
+            "Заключение", "Список использованных источников"])
+        self.assertEqual(table.cell(0, 1).text, "Введение")
+        self.assertEqual(table.cell(2, 0).text, "1.1")
+        self.assertEqual(table.cell(3, 0).text, "Заключение")
+        self.assertEqual(table.cell(4, 0).text, "Список использованных источников")
+        self.assertAlmostEqual(table.cell(1, 0).paragraphs[0].paragraph_format.left_indent.mm, 10, 1)
+        self.assertEqual(list(bold_headings(doc)), [])
+        for style in ("Heading 1", "Heading 2", "Unnumbered section"):
+            self.assertIs(doc.styles[style].font.bold, False)
+        numbering = doc.part.numbering_part.element
+        self.assertEqual(numbering.xpath("w:abstractNum[last()]/w:lvl/w:rPr/w:b/@w:val"), ["0", "0"])
+        self.data["sections"][0]["title"] = "Новая глава"
+        self.assertIn("1 Новая глава", dict(entries(compose(self.data, self.folder))))
+
+    def test_inherited_formatting_and_repeated_color(self):
+        doc = Document()
+        doc.styles["Heading 1"].font.bold = True
+        doc.add_heading("Один", 1)
+        doc.add_heading("Два", 1).runs[0].bold = False
+        self.assertEqual(list(bold_headings(doc)), ["Один"])
+        doc.styles["Normal"].font.color.rgb = RGBColor.from_string("CF0000")
+        doc.add_paragraph("____")
+        doc.add_table(1, 1).cell(0, 0).text = "____"
+        doc.add_paragraph("____").runs[0].font.color.rgb = RGBColor.from_string("000000")
+        found = [where for where, text in red_marks(doc) if text == "____"]
+        self.assertEqual(len(set(found)), 2)
+        self.assertTrue(all("#CF0000" in where for where in found))
 
     def test_bibliography(self):
         record = {"family": "elektronnye", "variant": "web",
@@ -90,7 +144,7 @@ class BuildTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("soffice") or shutil.which("libreoffice"), "Требуется LibreOffice")
     def test_export_and_long_intro(self):
-        base = REFS / "contents/avtomaticheskoe.docx"
+        base = REFS / "contents/tablichnoe.docx"
         before = base.read_bytes()
         self.data["intro"] = ["Проверка пагинации и нумерации. " * 120]
         self.data["sections"].append({"level": 2, "title": "Подраздел", "blocks": ["Сведения."]})
@@ -105,8 +159,32 @@ class BuildTests(unittest.TestCase):
         self.assertIn("Содержание", pages[1])
         start = next(i+1 for i, page in enumerate(pages) if "Таблица 1" in page)
         self.assertGreater(start, 4)
-        toc = next(p.text for p in doc.paragraphs if p.style.name == "TOC 1")
-        self.assertEqual(toc.split("\t")[-1], str(start))
+        self.assertEqual(dict(entries(doc))["1 [Название раздела]"], str(start))
+        self.assertEqual(list(frame_warnings(pdf)), [])
         self.assertRegex(pages[1], rf"Название раздела\]\s*{start}")
         self.assertGreater(float(pdf.pages[-1].mediabox.width), 1100)
         self.assertIn("Приложение А", pages[-1])
+
+    @unittest.skipUnless(shutil.which("soffice") or shutil.which("libreoffice"), "Требуется LibreOffice")
+    def test_long_contents_and_page_mismatch(self):
+        self.data["sections"] = []
+        for n in range(3):
+            self.data["sections"].append({"title": f"Глава {n+1}", "blocks": ["Описание."]})
+            for _ in range(4 if n == 0 else 5):
+                self.data["sections"].append({
+                    "level": 2, "title": "Подробное описание учебного процесса в течение семестра "
+                    "с учётом расписания занятий и особенностей программы обучения",
+                    "blocks": ["Текст."]})
+        self.assertFalse(self.run_build())
+        doc = Document(self.out / "Курсовая работа.docx")
+        pdf = PdfReader(self.out / "Курсовая работа.pdf")
+        pages = [page.extract_text() for page in pdf.pages]
+        mapping = contents_pages(doc, pages, destinations(pdf))
+        self.assertEqual(len(mapping), 20)
+        self.assertGreater(mapping[0][1], 3)
+        self.assertEqual(list(page_warnings(doc, pages, mapping)), [])
+        contents_table(doc).cell(0, 2).text = "99"
+        mismatch = list(page_warnings(doc, pages, mapping))
+        self.assertEqual(len(mismatch), 1)
+        self.assertIn("Введение", mismatch[0])
+        self.assertIn("99", mismatch[0])
